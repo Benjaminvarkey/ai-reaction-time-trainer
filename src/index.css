@@ -1,1 +1,32 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --game-transition: 200ms;
+  }
+
+  body {
+    @apply antialiased;
+  }
+}
+
+@layer components {
+  .glowing {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 5px #6366f1,
+                0 0 10px #6366f1,
+                0 0 15px #6366f1;
+  }
+  to {
+    box-shadow: 0 0 10px #4f46e5,
+                0 0 20px #4f46e5,
+                0 0 30px #4f46e5;
+  }
+}

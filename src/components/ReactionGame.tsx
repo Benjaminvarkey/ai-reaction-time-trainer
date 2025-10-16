@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback, type FC } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface ReactionGameProps {
   onReactionTimeRecorded: (time: number) => void;
 }
 
-const ReactionGame: React.FC<ReactionGameProps> = ({ onReactionTimeRecorded }) => {
+const ReactionGame: FC<ReactionGameProps> = ({ onReactionTimeRecorded }) => {
   const [isActive, setIsActive] = useState(false);
   const [startTime, setStartTime] = useState<number | null>(null);
   const [lastReactionTime, setLastReactionTime] = useState<number | null>(null);
@@ -39,30 +40,74 @@ const ReactionGame: React.FC<ReactionGameProps> = ({ onReactionTimeRecorded }) =
     }
   };
 
+  const getGameStateContent = () => {
+    switch (gameState) {
+      case 'waiting':
+        return "Click to start";
+      case 'ready':
+        return "Wait for green...";
+      case 'active':
+        return "Click now!";
+      case 'finished':
+        return "Click to try again";
+    }
+  };
+
+  const getBackgroundColor = () => {
+    switch (gameState) {
+      case 'waiting':
+        return 'bg-blue-500 dark:bg-blue-600';
+      case 'ready':
+        return 'bg-yellow-500 dark:bg-yellow-600';
+      case 'active':
+        return 'bg-green-500 dark:bg-green-600';
+      case 'finished':
+        return 'bg-purple-500 dark:bg-purple-600';
+    }
+  };
+
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div
+    <motion.div
+      className="flex flex-col items-center gap-4"
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+    >
+      <motion.div
         onClick={handleClick}
         className={`
-          w-64 h-64 rounded-lg cursor-pointer transition-colors duration-200
-          flex items-center justify-center text-white font-bold
-          ${isActive ? 'bg-green-500' : 'bg-blue-500'}
-          ${gameState === 'ready' ? 'bg-yellow-500' : ''}
-          hover:opacity-90
+          w-72 h-72 rounded-2xl cursor-pointer
+          flex items-center justify-center
+          text-white font-bold text-xl
+          shadow-lg hover:shadow-xl
+          transform transition-all duration-200
+          ${getBackgroundColor()}
+          hover:scale-105
         `}
+        whileTap={{ scale: 0.95 }}
+        layout
       >
-        {gameState === 'waiting' && "Click to start"}
-        {gameState === 'ready' && "Wait for green..."}
-        {gameState === 'active' && "Click now!"}
-        {gameState === 'finished' && "Click to try again"}
-      </div>
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={gameState}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+          >
+            {getGameStateContent()}
+          </motion.span>
+        </AnimatePresence>
+      </motion.div>
       
       {lastReactionTime && (
-        <div className="text-lg">
+        <motion.div
+          className="text-lg dark:text-white"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
           Last reaction time: <span className="font-bold">{lastReactionTime}ms</span>
-        </div>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 };
 
